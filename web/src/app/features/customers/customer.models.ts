@@ -49,6 +49,7 @@ export interface PagedResult<T> {
 
 export interface CustomerListQuery {
   search: string;
+  segment: CustomerSegment | '';
   status: CustomerStatus | '';
   sortBy: string;
   sortDir: 'asc' | 'desc' | '';

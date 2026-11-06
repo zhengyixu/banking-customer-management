@@ -118,8 +118,7 @@ describe('CustomerList', () => {
     expect(fixture.nativeElement.textContent).toContain('could not be loaded');
   });
 
-  // TODO(you) #2: remove .skip once the Segment filter exists. See docs/your-turn.md.
-  it.skip('filters by segment and returns to the first page', () => {
+  it('filters by segment and returns to the first page', () => {
     pending()[0].flush(page('Carter'));
     list().pageIndex.set(2);
     TestBed.tick();

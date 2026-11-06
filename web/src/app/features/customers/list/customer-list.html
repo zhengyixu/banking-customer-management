@@ -11,6 +11,15 @@
     <input matInput [formControl]="searchControl" />
   </mat-form-field>
   <mat-form-field>
+    <mat-label>Segment</mat-label>
+    <mat-select [value]="segment()" (selectionChange)="onSegmentChange($event.value)">
+      <mat-option value="">All</mat-option>
+      @for (option of segments; track option) {
+        <mat-option [value]="option">{{ option }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
     <mat-label>Status</mat-label>
     <mat-select [value]="status()" (selectionChange)="onStatusChange($event.value)">
       <mat-option value="">All</mat-option>

@@ -12,11 +12,25 @@ describe('CustomerService', () => {
     const http = TestBed.inject(HttpTestingController);
 
     service
-      .list({ search: '', status: 'Active', sortBy: 'email', sortDir: '', page: 2, pageSize: 10 })
+      .list({
+        search: '',
+        segment: 'Retail',
+        status: 'Active',
+        sortBy: 'email',
+        sortDir: '',
+        page: 2,
+        pageSize: 10,
+      })
       .subscribe();
 
     const { request } = http.expectOne((r) => r.url === service.baseUrl);
-    expect(request.params.keys().sort()).toEqual(['page', 'pageSize', 'sortBy', 'status']);
+    expect(request.params.keys().sort()).toEqual([
+      'page',
+      'pageSize',
+      'segment',
+      'sortBy',
+      'status',
+    ]);
     expect(request.params.get('page')).toBe('2');
   });
 });
