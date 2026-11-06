@@ -50,6 +50,8 @@
             <mat-error>Customer must be at least 18 years old.</mat-error>
           } @else if (form.controls.dateOfBirth.hasError('server')) {
             <mat-error>{{ form.controls.dateOfBirth.getError('server') }}</mat-error>
+          } @else if (form.controls.dateOfBirth.hasError('invalidDate')) {
+            <mat-error>Invalid date input.</mat-error>
           } @else {
             <mat-error>Date of birth is required.</mat-error>
           }

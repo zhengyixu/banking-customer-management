@@ -8,8 +8,7 @@ const yearsAgo = (years: number, extraDays = 0): string => {
   return date.toISOString().slice(0, 10);
 };
 
-// TODO(you) #1: remove .skip once minimumAgeValidator is implemented. See docs/your-turn.md.
-describe.skip('minimumAgeValidator', () => {
+describe('minimumAgeValidator', () => {
   const validate = (value: string) => minimumAgeValidator(18)(new FormControl(value));
 
   it('accepts someone who turned 18 today', () => {
@@ -22,5 +21,9 @@ describe.skip('minimumAgeValidator', () => {
 
   it('leaves an empty value to Validators.required', () => {
     expect(validate('')).toBeNull();
+  });
+
+  it('rejects garbage input', () => {
+    expect(validate('garbage')).toEqual({ invalidDate: true });
   });
 });
