@@ -1,0 +1,51 @@
+<a matButton routerLink="/customers" class="mb-2">Back to customers</a>
+
+@if (customer.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (customer.error()) {
+  <p class="text-danger" role="alert">This customer could not be loaded.</p>
+}
+@if (customer.hasValue()) {
+  @let c = customer.value();
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="page-title">{{ c.firstName }} {{ c.lastName }}</h1>
+    <div class="d-flex gap-2">
+      @if (auth.canEdit()) {
+        <a matButton="filled" [routerLink]="['/customers', c.id, 'edit']">Edit</a>
+      }
+      @if (auth.canClose() && c.status !== 'Closed') {
+        <button matButton="outlined" type="button" [disabled]="closing()" (click)="close()">
+          Close customer
+        </button>
+      }
+    </div>
+  </div>
+  @if (closeFailed()) {
+    <p class="text-danger" role="alert">The customer could not be closed. Please try again.</p>
+  }
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Customer number</dt>
+        <dd class="col-sm-9">{{ c.customerNumber }}</dd>
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">
+          <span class="status" [class]="'status-' + c.status.toLowerCase()">{{ c.status }}</span>
+        </dd>
+        <dt class="col-sm-3">Segment</dt>
+        <dd class="col-sm-9">{{ c.segment }}</dd>
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">{{ c.email }}</dd>
+        <dt class="col-sm-3">Phone</dt>
+        <dd class="col-sm-9">{{ c.phone }}</dd>
+        <dt class="col-sm-3">Date of birth</dt>
+        <dd class="col-sm-9">{{ c.dateOfBirth | date: 'mediumDate' : 'UTC' }}</dd>
+        <dt class="col-sm-3">Address</dt>
+        <dd class="col-sm-9">{{ c.addressLine }}, {{ c.city }}, {{ c.state }} {{ c.postalCode }}</dd>
+        <dt class="col-sm-3">Last updated</dt>
+        <dd class="col-sm-9">{{ c.updatedAt | date: 'medium' }}</dd>
+      </dl>
+    </mat-card-content>
+  </mat-card>
+}
