@@ -39,6 +39,10 @@ gh variable set DEMO_PASSWORD --body "..."
 
 Optional: `gh variable set APP_SERVICE_SKU --body F1` uses the free plan, which sleeps when idle.
 
+Trial subscriptions can only create some resources in some regions. `compute_location` in
+`infra/terraform/variables.tf` is set to a region that allows both Azure SQL and App Service
+on this subscription, so check it if you deploy to a different one.
+
 ## 3. Deploy
 
 Push to `main`, or run `gh workflow run deploy.yml`. The job applies Terraform, deploys the API

@@ -28,7 +28,7 @@ resource "random_password" "jwt_signing_key" {
 resource "azurerm_mssql_server" "main" {
   name                         = "sql-banking-${local.suffix}"
   resource_group_name          = data.azurerm_resource_group.app.name
-  location                     = local.location
+  location                     = var.compute_location
   version                      = "12.0"
   administrator_login          = "bankingadmin"
   administrator_login_password = random_password.sql_admin.result
@@ -40,7 +40,7 @@ resource "azapi_resource" "database" {
   type      = "Microsoft.Sql/servers/databases@2023-08-01"
   name      = "BankingCustomers"
   parent_id = azurerm_mssql_server.main.id
-  location  = local.location
+  location  = var.compute_location
 
   body = {
     sku = {
@@ -119,7 +119,7 @@ resource "azurerm_static_web_app" "web" {
 resource "azurerm_service_plan" "api" {
   name                = "plan-banking-${local.suffix}"
   resource_group_name = data.azurerm_resource_group.app.name
-  location            = local.location
+  location            = var.compute_location
   os_type             = "Linux"
   sku_name            = var.app_service_sku
 }
@@ -127,7 +127,7 @@ resource "azurerm_service_plan" "api" {
 resource "azurerm_linux_web_app" "api" {
   name                = "app-banking-${local.suffix}"
   resource_group_name = data.azurerm_resource_group.app.name
-  location            = local.location
+  location            = var.compute_location
   service_plan_id     = azurerm_service_plan.api.id
   https_only          = true
 

@@ -3,6 +3,12 @@ variable "resource_group_name" {
   default = "rg-banking-demo"
 }
 
+variable "compute_location" {
+  description = "Region for the API and database. Trial subscriptions can only use some regions."
+  type        = string
+  default     = "westus3"
+}
+
 variable "static_web_app_location" {
   description = "Static Web Apps is only available in some regions."
   type        = string
