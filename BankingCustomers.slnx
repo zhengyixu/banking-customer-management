@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/api/" />
+  <Folder Name="/api/src/">
+    <Project Path="api/src/BankingCustomers.Api/BankingCustomers.Api.csproj" />
+  </Folder>
+  <Folder Name="/api/tests/">
+    <Project Path="api/tests/BankingCustomers.Api.Tests/BankingCustomers.Api.Tests.csproj" />
+  </Folder>
+</Solution>
