@@ -1,0 +1,69 @@
+# Deploying to Azure
+
+Deployment has two stages. You run a small bootstrap once, and then every push to `main`
+goes through GitHub Actions. The pipeline stores no Azure credentials: it signs in with a
+short-lived GitHub OIDC token.
+
+## 1. Bootstrap (once, with your own login)
+
+Creates remote state storage, the application resource group, and a CI identity whose
+access is limited to those resources.
+
+```bash
+az login
+terraform -chdir=infra/bootstrap init
+terraform -chdir=infra/bootstrap apply
+terraform -chdir=infra/bootstrap output github_variables
+```
+
+The bootstrap state is local, so keep `infra/bootstrap/terraform.tfstate` safe.
+
+The CI identity can't register resource providers, so register them once yourself:
+
+```bash
+for ns in Microsoft.Web Microsoft.Sql Microsoft.KeyVault; do az provider register -n "$ns"; done
+```
+
+## 2. Connect GitHub
+
+Set each value from the output above, plus the demo password shown on the login page.
+It must not contain `|` or `&`.
+
+```bash
+gh variable set AZURE_CLIENT_ID --body "..."
+gh variable set AZURE_TENANT_ID --body "..."
+gh variable set AZURE_SUBSCRIPTION_ID --body "..."
+gh variable set TF_STATE_ACCOUNT --body "..."
+gh variable set DEMO_PASSWORD --body "..."
+```
+
+Optional: `gh variable set APP_SERVICE_SKU --body F1` uses the free plan, which sleeps when idle.
+
+## 3. Deploy
+
+Push to `main`, or run `gh workflow run deploy.yml`. The job applies Terraform, deploys the API
+and web app, and then checks `/health`. The URL appears in the workflow run's summary.
+
+## Cost
+
+| Resource | Tier | Cost |
+|---|---|---|
+| Static Web Apps | Free | $0 |
+| Azure SQL | Free offer, pauses when the monthly allowance runs out | $0 |
+| App Service | B1, or F1 for free | Roughly $13/month on B1 |
+| Key Vault, state storage | Standard | A few cents at most |
+
+Check current prices before relying on these numbers.
+
+## Tear down
+
+Delete everything, including the bootstrap resources, when the demo is over:
+
+```bash
+az group delete -n rg-banking-demo --yes
+az group delete -n rg-banking-tfstate --yes
+az ad app delete --id "<AZURE_CLIENT_ID>"
+```
+
+Key Vault keeps deleted vaults for 7 days. Deployed resources can be recreated by
+running the bootstrap and the workflow again.

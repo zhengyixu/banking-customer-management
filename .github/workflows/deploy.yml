@@ -1,0 +1,111 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    # Skipped until infra/bootstrap has run and the repository variables exist.
+    if: vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets the job request a short-lived OIDC token from GitHub
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_demo_password: ${{ vars.DEMO_PASSWORD }}
+      TF_VAR_app_service_sku: ${{ vars.APP_SERVICE_SKU || 'B1' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Provision infrastructure
+        working-directory: infra/terraform
+        run: |
+          terraform init -input=false -backend-config="storage_account_name=${{ vars.TF_STATE_ACCOUNT }}"
+          terraform apply -input=false -auto-approve
+
+      - name: Read outputs
+        id: tf
+        working-directory: infra/terraform
+        run: |
+          token=$(terraform output -raw static_web_app_token)
+          echo "::add-mask::$token"
+          {
+            echo "swa_token=$token"
+            echo "api_app_name=$(terraform output -raw api_app_name)"
+            echo "api_url=$(terraform output -raw api_url)"
+            echo "web_url=$(terraform output -raw web_url)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish API
+        run: dotnet publish api/src/BankingCustomers.Api -c Release -o publish
+
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ steps.tf.outputs.api_app_name }}
+          package: publish
+
+      - name: Build web app
+        working-directory: web
+        env:
+          API_URL: ${{ steps.tf.outputs.api_url }}
+        run: |
+          sed -i "s|__API_URL__|$API_URL|; s|__DEMO_PASSWORD__|$TF_VAR_demo_password|" src/environments/environment.production.ts
+          npm ci
+          npx ng build
+
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.tf.outputs.swa_token }}
+          action: upload
+          app_location: web/dist/web/browser
+          skip_app_build: true
+          skip_api_build: true
+
+      - name: Smoke test
+        env:
+          API_URL: ${{ steps.tf.outputs.api_url }}
+          WEB_URL: ${{ steps.tf.outputs.web_url }}
+        run: |
+          for _ in $(seq 1 20); do
+            if curl -fsS "$API_URL/health"; then
+              curl -fsS -o /dev/null "$WEB_URL"
+              echo "Deployed to $WEB_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "API did not become healthy" >&2
+          exit 1

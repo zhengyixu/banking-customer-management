@@ -1,0 +1,84 @@
+# Banking Customer Management
+
+A full-stack customer management app for a fictional bank, built with ASP.NET Core, EF Core,
+SQL Server, and Angular, and deployed to Azure with Terraform and GitHub Actions.
+
+All customer data is generated and fictional.
+
+## Features
+
+- Customer list with server-side search, filtering, sorting, and pagination
+- Customer details, creation, and editing with Reactive Forms validation
+- Sign-in with Viewer, Banker, and Admin roles, enforced by the API
+- Optimistic concurrency: when two people edit a customer, the second save is rejected
+  instead of silently overwriting the first
+- Soft close: closing a customer keeps the record
+
+| Role | View | Create and edit | Close |
+|---|---|---|---|
+| Viewer | Yes | No | No |
+| Banker | Yes | Yes | No |
+| Admin | Yes | Yes | Yes |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser --> SWA[Azure Static Web Apps<br/>Angular 22]
+    Browser -->|REST + JWT| API[Azure App Service<br/>ASP.NET Core Minimal API, .NET 10]
+    API -->|EF Core| SQL[(Azure SQL)]
+    API -->|Managed identity| KV[Key Vault]
+    GH[GitHub Actions] -->|OIDC + Terraform| Azure[Azure resources]
+```
+
+## Run locally
+
+Requires Docker, the .NET 10 SDK, and Node 24.
+
+```bash
+docker compose up -d
+dotnet run --project api/src/BankingCustomers.Api
+cd web && npm ci && npm start
+```
+
+Open http://localhost:4200 and choose a demo account. The API creates and seeds its database
+on first run.
+
+## Tests
+
+```bash
+dotnet test                            # needs Docker
+cd web && npx ng test --watch=false
+```
+
+API integration tests run the full HTTP pipeline against real SQL Server in a container.
+SQLite can't reproduce `rowversion` concurrency or SQL Server's unique-index errors, and those
+are the behaviors most worth testing here.
+
+## Design decisions
+
+| Decision | Why |
+|---|---|
+| `rowversion` concurrency | Prevents lost updates, without locking rows while someone edits. |
+| Allowlisted sort columns | Client input never shapes the query directly. |
+| `Id` as the final sort key | Without a unique tie-breaker, rows can repeat or vanish across pages. |
+| Signals for state, RxJS for async | Signals suit screen state. `debounceTime` and `switchMap` handle typing and cancel stale requests. |
+| UI role checks plus API policies | Hiding a button is only a convenience. The API is the real enforcement. |
+| GitHub OIDC | No long-lived cloud credentials are stored in GitHub. |
+| Key Vault with managed identity | The API holds no secrets in its configuration. |
+
+## Known limitations
+
+This is a demo, and a production system would do more:
+
+- Azure SQL allows Azure services through its firewall and uses SQL authentication, where
+  production would use a private endpoint and Entra ID authentication.
+- Migrations run at startup, which is simple but isn't safe with several instances.
+- Users are seeded, with no registration, password reset, or token refresh.
+- The JWT is kept in `sessionStorage`, which an XSS flaw could read. A backend-for-frontend with
+  HttpOnly cookies would be stronger.
+- There's no audit trail, rate limiting, or Application Insights telemetry.
+
+## More
+
+- [Deploying to Azure](docs/deployment.md)
