@@ -4,6 +4,7 @@ using BankingCustomers.Api.Customers;
 using BankingCustomers.Api.Data;
 using BankingCustomers.Api.Domain;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -14,7 +15,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddProblemDetails();
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
-builder.Services.AddHealthChecks().AddDbContextCheck<BankingDbContext>();
+builder.Services.AddHealthChecks().AddDbContextCheck<BankingDbContext>(tags: ["ready"]);
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -67,7 +68,11 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.MapHealthChecks("/health").AllowAnonymous();
+// App Service calls /health about once a minute, so it must not touch the database:
+// that would hold a pooled connection open, and Azure SQL couldn't auto-pause.
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") })
+    .AllowAnonymous();
 app.MapAuthEndpoints();
 app.MapCustomerEndpoints();
 

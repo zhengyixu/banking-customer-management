@@ -100,7 +100,7 @@ jobs:
           WEB_URL: ${{ steps.tf.outputs.web_url }}
         run: |
           for _ in $(seq 1 20); do
-            if curl -fsS "$API_URL/health"; then
+            if curl -fsS "$API_URL/health/ready"; then
               curl -fsS -o /dev/null "$WEB_URL"
               echo "Deployed to $WEB_URL" >> "$GITHUB_STEP_SUMMARY"
               exit 0

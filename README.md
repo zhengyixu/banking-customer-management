@@ -64,6 +64,7 @@ are the behaviors most worth testing here.
 | `Id` as the final sort key | Without a unique tie-breaker, rows can repeat or vanish across pages. |
 | Signals for state, RxJS for async | Signals suit screen state. `debounceTime` and `switchMap` handle typing and cancel stale requests. |
 | UI role checks plus API policies | Hiding a button is only a convenience. The API is the real enforcement. |
+| Separate `/health` and `/health/ready` | Azure calls `/health` every minute. Keeping the database out of it lets Azure SQL auto-pause. |
 | GitHub OIDC | No long-lived cloud credentials are stored in GitHub. |
 | Key Vault with managed identity | The API holds no secrets in its configuration. |
 
