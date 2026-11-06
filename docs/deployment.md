@@ -37,7 +37,7 @@ gh variable set TF_STATE_ACCOUNT --body "..."
 gh variable set DEMO_PASSWORD --body "..."
 ```
 
-Optional: `gh variable set APP_SERVICE_SKU --body F1` uses the free plan, which sleeps when idle.
+Optional: `gh variable set APP_SERVICE_SKU --body F1` uses the free plan, which has a daily CPU limit.
 
 Trial subscriptions can only create some resources in some regions. `compute_location` in
 `infra/terraform/variables.tf` is set to a region that allows both Azure SQL and App Service
@@ -50,24 +50,32 @@ and web app, and then checks `/health`. The URL appears in the workflow run's su
 
 ## Cost
 
-| Resource | Tier | Cost |
+List prices in West US 3, before tax. Check current prices before relying on them.
+
+| Resource | Tier | Monthly cost |
 |---|---|---|
+| App Service | B1 Linux | About $12.40 |
+| Azure SQL | Basic | About $4.90 |
 | Static Web Apps | Free | $0 |
-| Azure SQL | Free offer, pauses when the monthly allowance runs out | $0 |
-| App Service | B1, or F1 for free | Roughly $13/month on B1 |
-| Key Vault, state storage | Standard | A few cents at most |
+| Key Vault, state storage | Standard | A few cents |
 
-Check current prices before relying on these numbers.
+## Shutting down
 
-## Tear down
+Stopping the App Service app doesn't stop billing, because the plan is what's charged. Azure SQL
+Basic can't be stopped at all. To stop paying, delete the resources:
 
-Delete everything, including the bootstrap resources, when the demo is over:
+```bash
+gh workflow run teardown.yml -f confirm=destroy
+```
+
+This removes the app, database, and front end, and leaves the small bootstrap layer in place.
+All data is deleted. Run `gh workflow run deploy.yml` to rebuild, and the app reseeds itself.
+The Static Web Apps address changes on every rebuild, so an old link will stop working.
+
+To remove everything for good, including the bootstrap layer:
 
 ```bash
 az group delete -n rg-banking-demo --yes
 az group delete -n rg-banking-tfstate --yes
 az ad app delete --id "<AZURE_CLIENT_ID>"
 ```
-
-Key Vault keeps deleted vaults for 7 days. Deployed resources can be recreated by
-running the bootstrap and the workflow again.

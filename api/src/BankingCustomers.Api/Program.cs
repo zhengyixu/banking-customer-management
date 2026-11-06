@@ -22,7 +22,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddDbContext<BankingDbContext>((services, options) =>
     options.UseSqlServer(
         services.GetRequiredService<IConfiguration>().GetConnectionString("Default"),
-        // Azure SQL's free offer auto-pauses, so the first connection after idle can fail.
+        // Cloud databases have brief transient failures, such as during failover.
         sql => sql.EnableRetryOnFailure()));
 
 builder.Services.AddOptions<JwtOptions>()
@@ -68,8 +68,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// App Service calls /health about once a minute, so it must not touch the database:
-// that would hold a pooled connection open, and Azure SQL couldn't auto-pause.
+// App Service calls /health about once a minute, so it doesn't touch the database.
+// /health/ready adds the database check, for the deploy smoke test.
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") })
     .AllowAnonymous();

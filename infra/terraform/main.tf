@@ -24,7 +24,7 @@ resource "random_password" "jwt_signing_key" {
   special = false
 }
 
-# Database: the free offer pauses when its monthly allowance runs out, so it can't bill.
+# Database
 resource "azurerm_mssql_server" "main" {
   name                         = "sql-banking-${local.suffix}-${var.compute_location}"
   resource_group_name          = data.azurerm_resource_group.app.name
@@ -35,30 +35,13 @@ resource "azurerm_mssql_server" "main" {
   minimum_tls_version          = "1.2"
 }
 
-# azurerm doesn't expose the free offer settings, so this one resource uses Azure's API directly.
-resource "azapi_resource" "database" {
-  type      = "Microsoft.Sql/servers/databases@2023-08-01"
-  name      = "BankingCustomers"
-  parent_id = azurerm_mssql_server.main.id
-  location  = var.compute_location
-
-  body = {
-    sku = {
-      name     = "GP_S_Gen5_2"
-      tier     = "GeneralPurpose"
-      family   = "Gen5"
-      capacity = 2
-    }
-    properties = {
-      useFreeLimit                     = true
-      freeLimitExhaustionBehavior      = "AutoPause"
-      autoPauseDelay                   = 60
-      minCapacity                      = 0.5
-      maxSizeBytes                     = 34359738368
-      requestedBackupStorageRedundancy = "Local"
-      zoneRedundant                    = false
-    }
-  }
+# Basic has a flat daily price and never pauses, so the demo responds straight away.
+resource "azurerm_mssql_database" "main" {
+  name                 = "BankingDemo"
+  server_id            = azurerm_mssql_server.main.id
+  sku_name             = "Basic"
+  max_size_gb          = 2
+  storage_account_type = "Local"
 }
 
 # 0.0.0.0 means "Azure services". A production system would use a private endpoint instead.
@@ -85,7 +68,7 @@ resource "azurerm_key_vault_secret" "sql_connection" {
   key_vault_id = azurerm_key_vault.main.id
   value = join(";", [
     "Server=tcp:${azurerm_mssql_server.main.fully_qualified_domain_name},1433",
-    "Database=${azapi_resource.database.name}",
+    "Database=${azurerm_mssql_database.main.name}",
     "User ID=${azurerm_mssql_server.main.administrator_login}",
     "Password=${random_password.sql_admin.result}",
     "Encrypt=True",
