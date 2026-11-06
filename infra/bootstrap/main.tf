@@ -29,9 +29,10 @@ variable "location" {
   default = "eastus2"
 }
 
-variable "github_repository" {
-  type    = string
-  default = "zhengyixu/banking-customer-management"
+variable "github_oidc_subject" {
+  description = "Must match the subject GitHub issues, which includes the owner and repository IDs."
+  type        = string
+  default     = "repo:zhengyixu@14861325/banking-customer-management@1447660595:ref:refs/heads/main"
 }
 
 resource "random_string" "suffix" {
@@ -80,7 +81,7 @@ resource "azuread_application_federated_identity_credential" "main" {
   display_name   = "github-main"
   audiences      = ["api://AzureADTokenExchange"]
   issuer         = "https://token.actions.githubusercontent.com"
-  subject        = "repo:${var.github_repository}:ref:refs/heads/main"
+  subject        = var.github_oidc_subject
 }
 
 locals {
