@@ -26,7 +26,7 @@ resource "random_password" "jwt_signing_key" {
 
 # Database: the free offer pauses when its monthly allowance runs out, so it can't bill.
 resource "azurerm_mssql_server" "main" {
-  name                         = "sql-banking-${local.suffix}"
+  name                         = "sql-banking-${local.suffix}-${var.compute_location}"
   resource_group_name          = data.azurerm_resource_group.app.name
   location                     = var.compute_location
   version                      = "12.0"
