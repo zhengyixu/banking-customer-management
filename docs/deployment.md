@@ -21,13 +21,14 @@ The bootstrap state is local, so keep `infra/bootstrap/terraform.tfstate` safe.
 The CI identity can't register resource providers, so register them once yourself:
 
 ```bash
-for ns in Microsoft.Web Microsoft.Sql Microsoft.KeyVault; do az provider register -n "$ns"; done
+for ns in Microsoft.Web Microsoft.Sql Microsoft.KeyVault Microsoft.Storage; do az provider register -n "$ns"; done
 ```
 
 ## 2. Connect GitHub
 
 Set each value from the output above, plus the demo password shown on the login page.
-It must not contain `|` or `&`.
+It must not contain `|`, `&`, or `'`, because the deploy writes it into the front end's
+configuration with `sed`, inside a quoted string.
 
 ```bash
 gh variable set AZURE_CLIENT_ID --body "..."
@@ -46,7 +47,8 @@ on this subscription, so check it if you deploy to a different one.
 ## 3. Deploy
 
 Push to `main`, or run `gh workflow run deploy.yml`. The job applies Terraform, deploys the API
-and web app, and then checks `/health`. The URL appears in the workflow run's summary.
+and web app, and then checks `/health/ready`, which includes the database. The URL appears in
+the workflow run's summary.
 
 ## Cost
 
