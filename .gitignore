@@ -494,3 +494,6 @@ web/.angular/
 
 # Local env
 .env
+
+# Personal notes, never committed
+private_notes/
