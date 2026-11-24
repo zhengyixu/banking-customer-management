@@ -3,8 +3,7 @@ import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { vi } from 'vitest';
 import { HasUnsavedChanges, unsavedChangesGuard } from './unsaved-changes.guard';
 
-// TODO(you) #3: remove .skip once the guard is implemented. See docs/your-turn.md.
-describe.skip('unsavedChangesGuard', () => {
+describe('unsavedChangesGuard', () => {
   const run = (dirty: boolean) =>
     TestBed.runInInjectionContext(() =>
       unsavedChangesGuard(

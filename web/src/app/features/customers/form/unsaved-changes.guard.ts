@@ -4,5 +4,8 @@ export interface HasUnsavedChanges {
   hasUnsavedChanges(): boolean;
 }
 
-/** TODO(you) #3: ask before leaving a form with unsaved changes. See docs/your-turn.md. */
-export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = () => true;
+export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = (component) => {
+  return component.hasUnsavedChanges()
+    ? window.confirm("You have unsaved changes. Are you sure you want to leave?")
+    : true;
+};
