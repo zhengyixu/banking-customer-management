@@ -48,7 +48,13 @@ export class AuthService {
     if (!stored) {
       return null;
     }
-    const session = JSON.parse(stored) as Session;
-    return new Date(session.expiresAt) > new Date() ? session : null;
+    try {
+      const session = JSON.parse(stored) as Session;
+      return new Date(session.expiresAt) > new Date() ? session : null;
+    } catch {
+      // Corrupt or hand-edited storage: start signed out instead of failing to start the app.
+      sessionStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
   }
 }

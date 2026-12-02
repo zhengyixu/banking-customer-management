@@ -55,4 +55,11 @@ describe('AuthService', () => {
 
     expect(setup().auth.isAuthenticated()).toBe(false);
   });
+
+  it('starts signed out and clears corrupt stored data', () => {
+    sessionStorage.setItem('banking.session', '{not json');
+
+    expect(setup().auth.isAuthenticated()).toBe(false);
+    expect(sessionStorage.getItem('banking.session')).toBeNull();
+  });
 });
