@@ -13,6 +13,13 @@ public record LoginResponse(string AccessToken, DateTimeOffset ExpiresAt, string
 
 public static class AuthEndpoints
 {
+    private static readonly PasswordHasher<AppUser> Hasher = new();
+
+    // Verified when the email is unknown, so that case takes as long as a wrong password and
+    // response times don't reveal which emails have accounts.
+    private static readonly AppUser UnknownUser = new() { Email = "", DisplayName = "", Role = "" };
+    private static readonly string UnknownUserHash = Hasher.HashPassword(UnknownUser, Guid.NewGuid().ToString());
+
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/auth/login", Login).AllowAnonymous();
@@ -22,13 +29,10 @@ public static class AuthEndpoints
         LoginRequest request, BankingDbContext db, TokenService tokens, CancellationToken ct)
     {
         var user = await db.Users.SingleOrDefaultAsync(u => u.Email == request.Email, ct);
-        if (user is null)
-        {
-            return TypedResults.Unauthorized();
-        }
 
-        var hasher = new PasswordHasher<AppUser>();
-        if (hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
+        var result = Hasher.VerifyHashedPassword(
+            user ?? UnknownUser, user?.PasswordHash ?? UnknownUserHash, request.Password);
+        if (user is null || result == PasswordVerificationResult.Failed)
         {
             return TypedResults.Unauthorized();
         }
