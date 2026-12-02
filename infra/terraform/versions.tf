@@ -2,11 +2,6 @@ terraform {
   required_version = ">= 1.9"
 
   required_providers {
-    # Still needed to remove the old free-offer database from state. Safe to drop afterwards.
-    azapi = {
-      source  = "Azure/azapi"
-      version = "~> 2.0"
-    }
     azurerm = {
       source  = "hashicorp/azurerm"
       version = "~> 4.0"
