@@ -6,6 +6,6 @@ export interface HasUnsavedChanges {
 
 export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = (component) => {
   return component.hasUnsavedChanges()
-    ? window.confirm("You have unsaved changes. Are you sure you want to leave?")
+    ? window.confirm('You have unsaved changes. Are you sure you want to leave?')
     : true;
 };

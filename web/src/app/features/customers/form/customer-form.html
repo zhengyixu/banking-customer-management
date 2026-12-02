@@ -10,51 +10,51 @@
       <mat-form-field class="col-md-6">
         <mat-label>First name</mat-label>
         <input matInput type="text" formControlName="firstName" />
-          @if (form.controls.firstName.hasError('server')) {
-            <mat-error>{{ form.controls.firstName.getError('server') }}</mat-error>
-          } @else {
-            <mat-error>First name is required.</mat-error>
-          }
+        @if (form.controls.firstName.hasError('server')) {
+          <mat-error>{{ form.controls.firstName.getError('server') }}</mat-error>
+        } @else {
+          <mat-error>First name is required.</mat-error>
+        }
       </mat-form-field>
       <mat-form-field class="col-md-6">
         <mat-label>Last name</mat-label>
         <input matInput type="text" formControlName="lastName" />
-          @if (form.controls.lastName.hasError('server')) {
-            <mat-error>{{ form.controls.lastName.getError('server') }}</mat-error>
-          } @else {
-            <mat-error>Last name is required.</mat-error>
-          }
+        @if (form.controls.lastName.hasError('server')) {
+          <mat-error>{{ form.controls.lastName.getError('server') }}</mat-error>
+        } @else {
+          <mat-error>Last name is required.</mat-error>
+        }
       </mat-form-field>
       <mat-form-field class="col-md-6">
         <mat-label>Email</mat-label>
         <input matInput type="email" formControlName="email" />
-          @if (form.controls.email.hasError('server')) {
-            <mat-error>{{ form.controls.email.getError('server') }}</mat-error>
-          } @else {
-            <mat-error>Enter a valid email.</mat-error>
-          }
+        @if (form.controls.email.hasError('server')) {
+          <mat-error>{{ form.controls.email.getError('server') }}</mat-error>
+        } @else {
+          <mat-error>Enter a valid email.</mat-error>
+        }
       </mat-form-field>
       <mat-form-field class="col-md-6">
         <mat-label>Phone</mat-label>
         <input matInput type="tel" formControlName="phone" />
-          @if (form.controls.phone.hasError('server')) {
-            <mat-error>{{ form.controls.phone.getError('server') }}</mat-error>
-          } @else {
-            <mat-error>Use 10 to 15 digits, with an optional leading +.</mat-error>
-          }
+        @if (form.controls.phone.hasError('server')) {
+          <mat-error>{{ form.controls.phone.getError('server') }}</mat-error>
+        } @else {
+          <mat-error>Use 10 to 15 digits, with an optional leading +.</mat-error>
+        }
       </mat-form-field>
       <mat-form-field class="col-md-4">
         <mat-label>Date of birth</mat-label>
         <input matInput type="date" formControlName="dateOfBirth" />
-          @if (form.controls.dateOfBirth.hasError('minimumAge')) {
-            <mat-error>Customer must be at least 18 years old.</mat-error>
-          } @else if (form.controls.dateOfBirth.hasError('server')) {
-            <mat-error>{{ form.controls.dateOfBirth.getError('server') }}</mat-error>
-          } @else if (form.controls.dateOfBirth.hasError('invalidDate')) {
-            <mat-error>Invalid date input.</mat-error>
-          } @else {
-            <mat-error>Date of birth is required.</mat-error>
-          }
+        @if (form.controls.dateOfBirth.hasError('minimumAge')) {
+          <mat-error>Customer must be at least 18 years old.</mat-error>
+        } @else if (form.controls.dateOfBirth.hasError('server')) {
+          <mat-error>{{ form.controls.dateOfBirth.getError('server') }}</mat-error>
+        } @else if (form.controls.dateOfBirth.hasError('invalidDate')) {
+          <mat-error>Invalid date input.</mat-error>
+        } @else {
+          <mat-error>Date of birth is required.</mat-error>
+        }
       </mat-form-field>
       <mat-form-field class="col-md-4">
         <mat-label>Segment</mat-label>
@@ -75,38 +75,38 @@
       <mat-form-field class="col-12">
         <mat-label>Address</mat-label>
         <input matInput type="text" formControlName="addressLine" />
-          @if (form.controls.addressLine.hasError('server')) {
-            <mat-error>{{ form.controls.addressLine.getError('server') }}</mat-error>
-          } @else {
-            <mat-error>Address is required.</mat-error>
-          }
+        @if (form.controls.addressLine.hasError('server')) {
+          <mat-error>{{ form.controls.addressLine.getError('server') }}</mat-error>
+        } @else {
+          <mat-error>Address is required.</mat-error>
+        }
       </mat-form-field>
       <mat-form-field class="col-md-6">
         <mat-label>City</mat-label>
         <input matInput type="text" formControlName="city" />
-          @if (form.controls.city.hasError('server')) {
-            <mat-error>{{ form.controls.city.getError('server') }}</mat-error>
-          } @else {
-            <mat-error>City is required.</mat-error>
-          }
+        @if (form.controls.city.hasError('server')) {
+          <mat-error>{{ form.controls.city.getError('server') }}</mat-error>
+        } @else {
+          <mat-error>City is required.</mat-error>
+        }
       </mat-form-field>
       <mat-form-field class="col-md-3">
         <mat-label>State</mat-label>
         <input matInput type="text" formControlName="state" />
-          @if (form.controls.state.hasError('server')) {
-            <mat-error>{{ form.controls.state.getError('server') }}</mat-error>
-          } @else {
-            <mat-error>Use a two-letter code, such as NJ.</mat-error>
-          }
+        @if (form.controls.state.hasError('server')) {
+          <mat-error>{{ form.controls.state.getError('server') }}</mat-error>
+        } @else {
+          <mat-error>Use a two-letter code, such as NJ.</mat-error>
+        }
       </mat-form-field>
       <mat-form-field class="col-md-3">
         <mat-label>ZIP code</mat-label>
         <input matInput type="text" formControlName="postalCode" />
-          @if (form.controls.postalCode.hasError('server')) {
-            <mat-error>{{ form.controls.postalCode.getError('server') }}</mat-error>
-          } @else {
-            <mat-error>Use 12345 or 12345-6789.</mat-error>
-          }
+        @if (form.controls.postalCode.hasError('server')) {
+          <mat-error>{{ form.controls.postalCode.getError('server') }}</mat-error>
+        } @else {
+          <mat-error>Use 12345 or 12345-6789.</mat-error>
+        }
       </mat-form-field>
       @if (error(); as message) {
         <p class="col-12 text-danger" role="alert">{{ message }}</p>

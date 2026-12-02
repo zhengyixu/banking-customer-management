@@ -42,7 +42,9 @@
         <dt class="col-sm-3">Date of birth</dt>
         <dd class="col-sm-9">{{ c.dateOfBirth | date: 'mediumDate' : 'UTC' }}</dd>
         <dt class="col-sm-3">Address</dt>
-        <dd class="col-sm-9">{{ c.addressLine }}, {{ c.city }}, {{ c.state }} {{ c.postalCode }}</dd>
+        <dd class="col-sm-9">
+          {{ c.addressLine }}, {{ c.city }}, {{ c.state }} {{ c.postalCode }}
+        </dd>
         <dt class="col-sm-3">Last updated</dt>
         <dd class="col-sm-9">{{ c.updatedAt | date: 'medium' }}</dd>
       </dl>

@@ -33,11 +33,12 @@ describe('CustomerList', () => {
   let baseUrl: string;
 
   // The tests drive the component through its protected state, as the template does.
-  const list = () => fixture.componentInstance as unknown as {
-    searchControl: { setValue(value: string): void };
-    pageIndex: { (): number; set(value: number): void };
-    onStatusChange(status: string): void;
-  };
+  const list = () =>
+    fixture.componentInstance as unknown as {
+      searchControl: { setValue(value: string): void };
+      pageIndex: { (): number; set(value: number): void };
+      onStatusChange(status: string): void;
+    };
   const pending = () => http.match((r) => r.url === baseUrl);
   const settle = async () => {
     TestBed.tick();

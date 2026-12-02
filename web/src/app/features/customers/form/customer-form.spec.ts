@@ -31,16 +31,17 @@ describe('CustomerForm', () => {
   let http: HttpTestingController;
   let url: string;
 
-  const form = () => fixture.componentInstance as unknown as {
-    form: {
-      controls: Record<string, { errors: Record<string, unknown> | null }>;
-      patchValue(value: object): void;
-      valid: boolean;
+  const form = () =>
+    fixture.componentInstance as unknown as {
+      form: {
+        controls: Record<string, { errors: Record<string, unknown> | null }>;
+        patchValue(value: object): void;
+        valid: boolean;
+      };
+      save(): void;
+      conflict(): boolean;
+      error(): string | null;
     };
-    save(): void;
-    conflict(): boolean;
-    error(): string | null;
-  };
 
   const open = async (id?: string) => {
     fixture = TestBed.createComponent(CustomerForm);
