@@ -495,5 +495,6 @@ web/.angular/
 # Local env
 .env
 
-# Personal notes, never committed
+# Personal notes and Claude Code instructions, never committed
 private_notes/
+CLAUDE.local.md
