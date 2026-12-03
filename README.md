@@ -84,6 +84,16 @@ are the behaviors most worth testing here.
 | GitHub OIDC | No long-lived cloud credentials are stored in GitHub. |
 | Key Vault with managed identity | The API holds no secrets in its configuration. |
 
+## Security
+
+| Phase | Controls | Status |
+|---|---|---|
+| 0 | GitHub settings: Dependabot alerts and security updates, private vulnerability reporting, secret scanning with push protection, `main` protected from deletion and force-push, CI required on pull requests | **Done** |
+| 1 | Actions pinned to commit SHAs, read-only workflow token (`id-token: write` only on the deploy and teardown jobs), Azure deploys through OIDC limited to `main` with no stored credentials, Dependabot version updates (GitHub Actions, NuGet, npm, Terraform), CI fails on vulnerable NuGet packages and on high-severity `npm audit` findings | **Done** |
+| 2 | CodeQL for C# and TypeScript, dependency review on pull requests, `SECURITY.md`, `CODEOWNERS` | Planned |
+
+To report a vulnerability, use **Report a vulnerability** on the repository's Security tab.
+
 ## Known limitations
 
 This is a demo, and a production system would do more:
