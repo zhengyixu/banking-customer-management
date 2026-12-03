@@ -3,7 +3,9 @@
 A full-stack customer management app for a fictional bank, built with ASP.NET Core, EF Core,
 SQL Server, and Angular, and deployed to Azure with Terraform and GitHub Actions.
 
-All customer data is generated and fictional.
+All customer data is generated and fictional. The Azure deployment has been taken down to avoid
+running costs; [Run locally](#run-locally) runs the full app on your machine, and
+[docs/deployment.md](docs/deployment.md) recreates it in Azure.
 
 ## Features
 
@@ -19,6 +21,20 @@ All customer data is generated and fictional.
 | Viewer | Yes | No | No |
 | Banker | Yes | Yes | No |
 | Admin | Yes | Yes | Yes |
+
+## Screenshots
+
+Customer list with search, filters, sorting, and pagination:
+
+![Customer list](docs/images/customer-list.png)
+
+Customer details, as an Admin who can edit and close:
+
+![Customer details](docs/images/customer-detail.png)
+
+Validation messages on the new customer form:
+
+![New customer form with validation errors](docs/images/customer-form-validation.png)
 
 ## Architecture
 
