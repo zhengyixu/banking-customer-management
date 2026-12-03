@@ -13,6 +13,7 @@ import { CustomerService } from '../customer.service';
   selector: 'app-customer-detail',
   imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatProgressBarModule],
   templateUrl: './customer-detail.html',
+  styleUrl: './customer-detail.scss',
 })
 export class CustomerDetail {
   private readonly customers = inject(CustomerService);
